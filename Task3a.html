@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Game App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .quiz-container {
+      background: #fff;
+      padding: 20px 30px;
+      border-radius: 15px;
+      box-shadow: 0px 5px 20px rgba(0,0,0,0.2);
+      max-width: 500px;
+      width: 100%;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .question {
+      font-size: 18px;
+      margin: 15px 0;
+      font-weight: bold;
+    }
+    .options {
+      margin: 10px 0;
+    }
+    .options label {
+      display: block;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    input[type="text"] {
+      width: 95%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      display: block;
+      margin: 15px auto 0;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #4facfe;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #00c6ff;
+    }
+    .result {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 20px;
+      color: #222;
+    }
+  </style>
+</head>
+<body>
+
+<div class="quiz-container">
+  <h1>Quiz Game</h1>
+  <div id="quiz"></div>
+  <button id="nextBtn">Next</button>
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+  // Questions Array
+  const questions = [
+    {
+      type: "single",
+      question: "Which language is used for styling web pages?",
+      options: ["HTML", "CSS", "JavaScript", "Python"],
+      answer: "CSS"
+    },
+    {
+      type: "multi",
+      question: "Which of the following are programming languages?",
+      options: ["C++", "HTML", "Python", "CSS"],
+      answer: ["C++", "Python"]
+    },
+    {
+      type: "text",
+      question: "Fill in the blank: The capital of France is ____.",
+      answer: "Paris"
+    }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+
+  const quizDiv = document.getElementById("quiz");
+  const nextBtn = document.getElementById("nextBtn");
+  const resultDiv = document.getElementById("result");
+
+  function loadQuestion() {
+    const q = questions[currentQuestion];
+    quizDiv.innerHTML = `<div class="question">${q.question}</div>`;
+    let optionsHtml = "";
+
+    if (q.type === "single") {
+      q.options.forEach(opt => {
+        optionsHtml += `
+          <div class="options">
+            <label><input type="radio" name="option" value="${opt}"> ${opt}</label>
+          </div>`;
+      });
+    }
+    else if (q.type === "multi") {
+      q.options.forEach(opt => {
+        optionsHtml += `
+          <div class="options">
+            <label><input type="checkbox" value="${opt}"> ${opt}</label>
+          </div>`;
+      });
+    }
+    else if (q.type === "text") {
+      optionsHtml = `<input type="text" id="textAnswer" placeholder="Type your answer here">`;
+    }
+
+    quizDiv.innerHTML += optionsHtml;
+  }
+
+  function checkAnswer() {
+    const q = questions[currentQuestion];
+    let userAnswer;
+
+    if (q.type === "single") {
+      const selected = document.querySelector("input[name='option']:checked");
+      if (selected) {
+        userAnswer = selected.value;
+        if (userAnswer === q.answer) score++;
+      }
+    }
+    else if (q.type === "multi") {
+      const selected = Array.from(document.querySelectorAll("input[type='checkbox']:checked"))
+                            .map(el => el.value);
+      if (selected.sort().toString() === q.answer.sort().toString()) score++;
+    }
+    else if (q.type === "text") {
+      const input = document.getElementById("textAnswer");
+      if (input && input.value.trim().toLowerCase() === q.answer.toLowerCase()) score++;
+    }
+  }
+
+  nextBtn.addEventListener("click", () => {
+    checkAnswer();
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      loadQuestion();
+    } else {
+      quizDiv.innerHTML = "";
+      nextBtn.style.display = "none";
+      resultDiv.innerHTML = `🎉 You scored ${score} / ${questions.length}`;
+    }
+  });
+
+  loadQuestion();
+</script>
+
+</body>
+</html>

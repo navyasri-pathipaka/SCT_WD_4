@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic-Tac-Toe Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #acb6e5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .mode-select {
+      margin-bottom: 15px;
+    }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 5px;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      background: white;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .cell:hover {
+      background: #f0f0f0;
+    }
+
+    .winner {
+      color: green;
+      font-size: 1.5rem;
+      margin-top: 15px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: #333;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Tic-Tac-Toe</h1>
+  
+  <div class="mode-select">
+    <label>
+      <input type="radio" name="mode" value="pvp" checked> Player vs Player
+    </label>
+    <label>
+      <input type="radio" name="mode" value="cpu"> Player vs Computer
+    </label>
+  </div>
+
+  <div id="board"></div>
+  <div id="status" class="winner"></div>
+  <button onclick="resetGame()">Restart Game</button>
+
+  <script>
+    const board = document.getElementById("board");
+    const statusText = document.getElementById("status");
+    let cells = [];
+    let currentPlayer = "X";
+    let gameOver = false;
+
+    // Winning combinations
+    const winPatterns = [
+      [0,1,2], [3,4,5], [6,7,8], // rows
+      [0,3,6], [1,4,7], [2,5,8], // cols
+      [0,4,8], [2,4,6]           // diagonals
+    ];
+
+    function createBoard() {
+      board.innerHTML = "";
+      cells = [];
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.dataset.index = i;
+        cell.addEventListener("click", handleClick);
+        board.appendChild(cell);
+        cells.push(cell);
+      }
+    }
+
+    function handleClick(e) {
+      const index = e.target.dataset.index;
+      if (gameOver || cells[index].textContent !== "") return;
+
+      cells[index].textContent = currentPlayer;
+      if (checkWin(currentPlayer)) {
+        statusText.textContent = `${currentPlayer} Wins! 🎉`;
+        gameOver = true;
+        return;
+      }
+      if (isDraw()) {
+        statusText.textContent = "It's a Draw 🤝";
+        gameOver = true;
+        return;
+      }
+
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+
+      // Computer move if CPU mode
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+      if (mode === "cpu" && currentPlayer === "O" && !gameOver) {
+        setTimeout(computerMove, 500);
+      }
+    }
+
+    function checkWin(player) {
+      return winPatterns.some(pattern => 
+        pattern.every(index => cells[index].textContent === player)
+      );
+    }
+
+    function isDraw() {
+      return cells.every(cell => cell.textContent !== "");
+    }
+
+    function computerMove() {
+      let emptyCells = cells.filter(cell => cell.textContent === "");
+      if (emptyCells.length === 0) return;
+      let randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+      randomCell.textContent = "O";
+      if (checkWin("O")) {
+        statusText.textContent = "Computer Wins! 🤖";
+        gameOver = true;
+        return;
+      }
+      if (isDraw()) {
+        statusText.textContent = "It's a Draw 🤝";
+        gameOver = true;
+        return;
+      }
+      currentPlayer = "X";
+    }
+
+    function resetGame() {
+      currentPlayer = "X";
+      gameOver = false;
+      statusText.textContent = "";
+      createBoard();
+    }
+
+    createBoard();
+  </script>
+</body>
+</html>
